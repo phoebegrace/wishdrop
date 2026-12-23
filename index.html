@@ -100,42 +100,49 @@ svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.4;strok
 .status:empty{display:none}
 .empty{color:var(--label2);text-align:center;padding:48px 0}
 
-/* wishlist cards */
-.grid{display:grid;gap:16px;align-items:start}
-.entry{background:var(--card);border-radius:22px;overflow:hidden;cursor:pointer;transition:transform .5s var(--spring)}
-.entry:active{transform:scale(.97)}
-.entry.in{animation:rise .7s var(--ease) backwards}
-@keyframes rise{from{transform:translateY(34px) scale(.96);opacity:0}}
-.e-head{display:flex;align-items:center;gap:12px;padding:16px 16px 10px}
-.av{width:44px;height:44px;border-radius:50%;flex:none;color:#fff;font-weight:700;font-size:19px;display:grid;place-items:center;
-  background-image:linear-gradient(160deg,rgba(255,255,255,.3),rgba(255,255,255,0) 60%)}
-.e-who{min-width:0;flex:1}
-.entry h3{font-weight:700;font-size:20px;line-height:1.15;letter-spacing:-.02em;overflow-wrap:anywhere}
-.meta{font-size:14px;color:var(--label2);margin-top:1px}
+/* wishlist tickets: paper raffle tickets with a tear-off QR stub */
+.grid{display:grid;gap:20px;align-items:start}
+.tw{--stub:98px;--paper:#f7f4ea;--rule:#e6e0cc;--ink:#0f1140;--ink2:#565878;--coral:#ff5b3d;--mono:ui-monospace,"SF Mono",Menlo,Consolas,monospace;
+  filter:drop-shadow(0 8px 14px rgba(15,17,64,.13));cursor:pointer;transition:transform .5s var(--spring);min-width:0}
+.tw:active{transform:scale(.97) rotate(-1deg)}
+.tw:nth-child(even):active{transform:scale(.97) rotate(1deg)}
+@media (hover:hover){.tw:hover{transform:translateY(-5px) rotate(-1deg)}.tw:nth-child(even):hover{transform:translateY(-5px) rotate(1deg)}}
+.tw.in{animation:rise .7s var(--ease) backwards}
+@keyframes rise{from{transform:translateY(36px) rotate(2.5deg) scale(.96);opacity:0}}
+.ticket{background:var(--paper);color:var(--ink);border-radius:20px;
+  -webkit-mask:radial-gradient(circle 11px at 0 calc(100% - var(--stub)),#0000 10.5px,#000 11px),radial-gradient(circle 11px at 100% calc(100% - var(--stub)),#0000 10.5px,#000 11px);
+  -webkit-mask-composite:source-in;
+  mask:radial-gradient(circle 11px at 0 calc(100% - var(--stub)),#0000 10.5px,#000 11px),radial-gradient(circle 11px at 100% calc(100% - var(--stub)),#0000 10.5px,#000 11px);
+  mask-composite:intersect}
+.t-body{padding:18px 20px 14px;display:flex;flex-direction:column;gap:10px;min-width:0}
+.t-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink2)}
+.t-top span:first-child{display:flex;gap:6px;flex-wrap:wrap}
+.tag{background:var(--ink);color:var(--paper);padding:5px 8px;border-radius:6px}
+.tag.alt{background:var(--coral);color:#fff}
+.ticket h3{font-weight:800;font-size:28px;line-height:1;letter-spacing:-.035em;overflow-wrap:anywhere}
+.story{font-size:15px;color:var(--ink2);overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
+.wishes{border-top:1.5px solid var(--rule)}
+.wishes li{display:flex;justify-content:space-between;gap:12px;padding:9px 0;border-bottom:1.5px solid var(--rule);font-size:15px;font-weight:500;align-items:baseline}
+.wishes li>span:first-child{overflow-wrap:anywhere;min-width:0}
+.ticket .price{font:400 13px/1.3 var(--mono);color:var(--ink2);white-space:nowrap}
+.price{color:var(--label2);white-space:nowrap;font-variant-numeric:tabular-nums}
+.got{font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--coral);border:1.5px solid var(--coral);border-radius:5px;padding:3px 5px;margin-left:6px;white-space:nowrap;display:inline-block;transform:rotate(-3deg)}
+.in .got{animation:stamp .5s .6s var(--spring) backwards}
+@keyframes stamp{from{transform:rotate(-14deg) scale(2.2);opacity:0}}
+.more{font:400 12px/1 var(--mono);color:var(--ink2)}
+.t-stub{height:var(--stub);border-top:2px dashed #c9c2ab;padding:0 20px;display:flex;align-items:center;gap:14px}
+.qr{width:68px;height:68px;border-radius:9px;background:#fff;border:1.5px solid var(--ink);object-fit:cover;flex:none;display:block}
+.t-meta{flex:1;min-width:0;font:400 11px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.06em;color:var(--ink2)}
+.t-meta b{display:block;font:800 20px/1.1 var(--font);letter-spacing:-.02em;text-transform:none;color:var(--ink)}
 .ex{background:var(--fill);color:var(--label);border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600}
 .unv{background:color-mix(in srgb,#ff9500 18%,transparent);color:#b25000;border-radius:6px;padding:1px 7px;font-size:12px;font-weight:600;white-space:nowrap}
 @media (prefers-color-scheme:dark){.unv{color:#ffb340}}
 .warn{background:color-mix(in srgb,#ff9500 14%,var(--raised));border-radius:16px;padding:14px 16px;font-size:15px}
 .warn strong{display:block;font-weight:600;margin-bottom:2px}
-.ring{width:38px;height:38px;flex:none;position:relative;display:grid;place-items:center;font-size:11px;font-weight:700;font-variant-numeric:tabular-nums;color:var(--label2)}
-.ring svg{position:absolute;inset:0;transform:rotate(-90deg);fill:none;stroke-width:3.5;stroke-linecap:round}
-.ring .tr{stroke:var(--fill)}
-.ring .pr{stroke:var(--green);stroke-dasharray:94.25;stroke-dashoffset:var(--off)}
-.in .ring .pr{animation:ring 1s .35s var(--ease) backwards}
-@keyframes ring{from{stroke-dashoffset:94.25}}
-.story{padding:0 16px 12px;font-size:16px;overflow-wrap:anywhere;display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:3;overflow:hidden}
-.list li{display:flex;align-items:center;gap:12px;padding:11px 16px 11px 0;margin-left:16px;border-top:.5px solid var(--sep)}
-.ck{width:22px;height:22px;border-radius:50%;flex:none;border:1.5px solid var(--label3)}
-.ck.on{border:0;background:var(--green) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22'%3E%3Cpath d='M6 11.5l3.4 3.4L16 7.8' fill='none' stroke='%23fff' stroke-width='2.2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/22px}
-.ti{flex:1;min-width:0;overflow-wrap:anywhere}
-.price{color:var(--label2);white-space:nowrap;font-variant-numeric:tabular-nums}
-.more{font-size:14px;color:var(--label2);padding:0 16px 10px 50px}
-.e-foot{display:flex;align-items:center;gap:12px;padding:12px 16px 16px;border-top:.5px solid var(--sep)}
-.qr{width:48px;height:48px;border-radius:12px;background:#fff;padding:4px;object-fit:contain;flex:none;display:block;box-shadow:0 0 0 .5px var(--sep)}
-.count{flex:1;font-size:14px;color:var(--label2)}
+.meta{font-size:14px;color:var(--label2);margin-top:1px}
 
 /* loading placeholders */
-.sk{background:var(--card);border-radius:22px;padding:16px;display:grid;gap:12px}
+.sk{background:var(--card);border-radius:20px;padding:16px;display:grid;gap:12px}
 .sk i{display:block;height:14px;border-radius:7px;background:linear-gradient(100deg,var(--fill) 30%,transparent 50%,var(--fill) 70%) 0 0/300% 100%;animation:shim 1.4s linear infinite}
 .sk i:first-child{width:44px;height:44px;border-radius:50%}
 @keyframes shim{to{background-position:-150% 0}}
@@ -457,11 +464,6 @@ function countTo(el,n){
   const t0=performance.now();
   requestAnimationFrame(function f(t){const k=Math.min(1,(t-t0)/900),e=1-Math.pow(1-k,3);el.textContent=Math.round(from+(n-from)*e);if(k<1)requestAnimationFrame(f);});
 }
-function ring(done,total){
-  const box=h("div",{class:"ring",role:"img","aria-label":done+" of "+total+" wishes covered",style:"--off:"+(94.25*(1-(total?done/total:0))).toFixed(2)});
-  box.innerHTML='<svg viewBox="0 0 38 38"><circle class="tr" cx="19" cy="19" r="15"/><circle class="pr" cx="19" cy="19" r="15"/></svg>';
-  box.append(h("span",{text:done+"/"+total}));return box;
-}
 /* Stand-in QR drawing for the example wishlists. Never a real code. */
 function fakeQR(cv,seed){
   const n=25,c=cv.getContext("2d"),s=cv.width/n,fg="#1c1c1e";let x=seed*9301+49297;
@@ -599,20 +601,21 @@ function render(){
   if($("view").open&&S.openId)renderView();
 }
 function entry(w,t,i){
-  const n=(t&&t.n)||0,shown=w.items.slice(0,3),isMine=w.id===S.uid,covered=w.items.filter(it=>t&&t.items[it.id]).length;
-  return h("article",{class:"entry"+(S.entered?"":" in"),style:S.entered?null:"animation-delay:"+(120+Math.min(i,6)*80)+"ms",onclick:()=>openView(w.id)},
-    h("div",{class:"e-head"},
-      h("div",{class:"av",style:"background-color:"+tint(w.name),"aria-hidden":"true",text:(w.name.trim()[0]||"?").toUpperCase()}),
-      h("div",{class:"e-who"},h("h3",{text:w.name}),
-        h("p",{class:"meta"},w.example&&h("span",{class:"ex",text:"Example"}),w.example&&" ",w.category+(!w.example&&w.createdAt?" · "+shortDate(w.createdAt):"")+(isMine?" · Yours":""),unverified(w)&&" ",unverified(w)&&h("span",{class:"unv",text:"Unverified"}))),
-      ring(covered,w.items.length)),
-    w.story&&h("p",{class:"story",text:w.story}),
-    h("ul",{class:"list"},shown.map(it=>{const c=t&&t.items[it.id];return h("li",null,
-      h("span",{class:"ck"+(c?" on":""),role:"img","aria-label":c?"Covered":"Not covered yet"}),h("span",{class:"ti",text:it.title}),h("span",{class:"price",text:it.price}));})),
-    w.items.length>3&&h("p",{class:"more",text:"and "+(w.items.length-3)+" more"}),
-    h("div",{class:"e-foot"},qrNode(w,"qr"),
-      h("p",{class:"count",text:n?plural(n,"gift sent","gifts sent"):"No gifts yet"}),
-      h("button",{class:"btn",type:"button",text:isMine?"View":"Give","aria-label":(isMine?"View ":"Give to ")+w.name,onclick:e=>{e.stopPropagation();openView(w.id);}})));
+  const n=(t&&t.n)||0,shown=w.items.slice(0,3),isMine=w.id===S.uid;
+  return h("article",{class:"tw"+(S.entered?"":" in"),style:S.entered?null:"animation-delay:"+(120+Math.min(i,6)*80)+"ms",onclick:()=>openView(w.id)},
+    h("div",{class:"ticket"},
+      h("div",{class:"t-body"},
+        h("div",{class:"t-top"},
+          h("span",null,h("span",{class:"tag",text:w.category}),w.example&&h("span",{class:"tag alt",text:"Example"}),unverified(w)&&h("span",{class:"tag alt",text:"Unverified"})),
+          h("span",{text:isMine?"Your ticket":!w.example&&w.createdAt?shortDate(w.createdAt):"Sample"})),
+        h("h3",{text:w.name}),
+        w.story&&h("p",{class:"story",text:w.story}),
+        h("ul",{class:"wishes"},shown.map(it=>h("li",null,
+          h("span",null,it.title,t&&t.items[it.id]?h("span",{class:"got",text:"Covered"}):null),h("span",{class:"price",text:it.price})))),
+        w.items.length>3&&h("p",{class:"more",text:"+ "+(w.items.length-3)+" more"})),
+      h("div",{class:"t-stub"},qrNode(w,"qr"),
+        h("p",{class:"t-meta"},h("b",{text:n?plural(n,"gift","gifts"):"No gifts yet"}),n?"sent so far":"be the first"),
+        h("button",{class:"btn",type:"button",text:isMine?"View":"Give","aria-label":(isMine?"View ":"Give to ")+w.name,onclick:e=>{e.stopPropagation();openView(w.id);}}))));
 }
 
 /* ---------- one wishlist ---------- */
