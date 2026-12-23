@@ -537,7 +537,7 @@ async function ensure(){if(S.uid)return true;if(!store.ensure)return false;try{a
 function captcha(){return new Promise((res,rej)=>{
   if(!CONFIG.turnstileSiteKey)return res();
   if(!window.turnstile)return rej(new Error("captcha"));
-  const box=$("captcha");(document.querySelector("dialog[open]")||document.body).append(box);box.replaceChildren(h("p",{class:"note",text:"Quick check that you're a person:"}),h("div"));box.hidden=false;
+  const box=$("captcha");(document.querySelector("dialog[open]")||document.body).append(box);box.replaceChildren(h("p",{class:"note",text:"Quick check that you're a person:"}),h("div"));box.hidden=false;box.scrollIntoView({block:"center"});
   const done=(f,v)=>{box.hidden=true;f(v);};
   try{window.turnstile.render(box.lastChild,{sitekey:CONFIG.turnstileSiteKey,callback:t=>done(res,t),"error-callback":()=>done(rej,new Error("captcha"))});}catch(e){done(rej,e);}
 });}
