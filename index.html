@@ -294,7 +294,7 @@ footer p{max-width:70ch}
 "use strict";
 /* Backend. Fill these in from Supabase > Project Settings > API to turn demo mode into a live shared board.
    The publishable (anon) key is meant to be public; never put the service_role key here. See supabase/setup.sql. */
-const CONFIG={supabaseUrl:"",supabaseKey:""};
+const CONFIG={supabaseUrl:"https://kcdngndfotlajfsgjmze.supabase.co",supabaseKey:"sb_publishable_sRZIHpGdI3AEWdoLxGaAkg_HOkYv1N-"};
 const CATS=["Essentials","School","Health","Family","Work","Just for fun"];
 const EXAMPLES=[
  {id:"ex-1",example:true,name:"Mika",category:"School",createdAt:3,story:"Third-year nursing student. Clinical rotations start in January and I'm still using scrubs from first year.",
@@ -546,7 +546,7 @@ function supaStore(sb){
     setGift:async g=>{const old=Object.keys(myGifts()),rows=Object.keys(g).map(w=>({user_id:S.uid,wishlist_id:w,items:g[w].items}));
       if(rows.length)ok(await sb.from("gifts").upsert(rows));
       const gone=old.filter(w=>!(w in g));if(gone.length)ok(await sb.from("gifts").delete().eq("user_id",S.uid).in("wishlist_id",gone));await load();},
-    report:async id=>{ok(await sb.from("reports").upsert({user_id:S.uid,wishlist_id:id},{ignoreDuplicates:true}));},
+    report:async id=>{const r=await sb.from("reports").insert({user_id:S.uid,wishlist_id:id});if(r.error&&r.error.code!=="23505")throw r.error;},
     remove:async id=>{ok(await sb.from("wishlists").delete().eq("user_id",id));await load();}};
 }
 async function connectSupabase(){
