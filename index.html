@@ -1,0 +1,587 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Wishdrop</title>
+<meta name="claude:search" content="Wishdrop is a wishlist board where people post a ticket with the things they need, a short story and their payment QR code, and generous visitors browse the tickets, scan a code and send a gift directly. Bright cobalt page with paper raffle-ticket cards, filters by category and a gift counter. Also called a wish wall, gifting board or pay-it-forward wishlist.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,400;12..96,600;12..96,800&family=DM+Mono:wght@400;500&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* Layout idea: a cobalt ticket booth. Loud headline on blue, wishes as paper raffle tickets with a tear-off QR stub. One world, one theme. */
+:root{
+  color-scheme: light;
+  --blue:#2430e0;
+  --blue-deep:#141a8f;
+  --paper:#f7f4ea;
+  --paper-2:#ebe6d6;
+  --ink:#0f1140;
+  --ink-soft:#4b4d75;
+  --sun:#ffc531;
+  --coral:#ff5b3d;
+  --mist:rgba(255,255,255,.74);
+  --line:rgba(255,255,255,.22);
+  --display:"Bricolage Grotesque","Arial Narrow",system-ui,sans-serif;
+  --body:"Instrument Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --mono:"DM Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --stub:104px;
+}
+*{box-sizing:border-box}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;background:var(--blue);color:#fff;font:400 16px/1.5 var(--body);
+  background-image:radial-gradient(rgba(255,255,255,.09) 1.2px,transparent 1.3px);background-size:22px 22px}
+h1,h2,h3,p,ul{margin:0}
+ul{padding:0;list-style:none}
+img{max-width:100%}
+button,input,select,textarea{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid var(--sun);outline-offset:3px}
+dialog :focus-visible{outline-color:var(--blue)}
+.wrap{max-width:1180px;margin:0 auto;padding:0 20px}
+
+/* header */
+.top{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:20px 0}
+.logo{font:800 26px/1 var(--display);letter-spacing:-.03em;display:flex;align-items:center;gap:10px}
+.logo i{width:26px;height:26px;border-radius:7px;background:var(--sun);display:block;position:relative;transform:rotate(-8deg)}
+.logo i::after{content:"";position:absolute;inset:7px;background:var(--ink);border-radius:2px}
+.btn{border:2px solid var(--ink);background:var(--sun);color:var(--ink);font:600 15px/1 var(--body);padding:13px 18px;border-radius:12px;
+  box-shadow:4px 4px 0 var(--ink);transition:transform .12s,box-shadow .12s;white-space:nowrap}
+.btn:hover{transform:translate(-1px,-1px);box-shadow:6px 6px 0 var(--ink)}
+.btn:active{transform:translate(3px,3px);box-shadow:1px 1px 0 var(--ink)}
+.btn[disabled]{opacity:.55;cursor:not-allowed;transform:none;box-shadow:4px 4px 0 var(--ink)}
+.btn.ghost{background:var(--paper)}
+.btn.small{padding:9px 12px;font-size:14px;box-shadow:3px 3px 0 var(--ink)}
+.link{background:none;border:0;padding:0;text-decoration:underline;text-underline-offset:3px;color:inherit;font-size:14px}
+
+/* hero */
+.hero{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,.75fr);gap:40px;align-items:center;padding:28px 0 44px}
+.hero h1{font:800 clamp(46px,8.2vw,112px)/.9 var(--display);letter-spacing:-.045em;text-wrap:balance}
+.hero h1 em{font-style:normal;color:var(--sun)}
+.hero .lede{margin-top:22px;max-width:52ch;font-size:19px;color:var(--mist)}
+.hero .cta{margin-top:28px;display:flex;flex-wrap:wrap;gap:14px;align-items:center}
+.stats{margin-top:30px;display:flex;flex-wrap:wrap;gap:8px 26px;font:400 13px/1.4 var(--mono);color:var(--mist);text-transform:uppercase;letter-spacing:.06em}
+.stats b{color:#fff;font-weight:500;font-variant-numeric:tabular-nums}
+.stack{position:relative;height:340px;min-width:0}
+.deco{position:absolute;left:50%;top:50%;width:min(270px,84%);background:var(--paper);color:var(--ink);border-radius:18px;padding:20px;
+  box-shadow:8px 8px 0 var(--blue-deep)}
+.deco.b{transform:translate(-58%,-46%) rotate(-11deg);background:var(--sun)}
+.deco.a{transform:translate(-46%,-52%) rotate(6deg);animation:bob 6s ease-in-out infinite}
+.deco canvas{width:100%;aspect-ratio:1;display:block;border-radius:8px}
+.deco .cap{display:flex;justify-content:space-between;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;margin-bottom:14px}
+.deco .foot{margin-top:14px;font:800 22px/1 var(--display);letter-spacing:-.02em}
+@keyframes bob{50%{transform:translate(-46%,-55%) rotate(4deg)}}
+
+/* marquee */
+.tape{border-block:2px solid var(--ink);background:var(--sun);color:var(--ink);overflow:hidden;font:500 14px/1 var(--mono);text-transform:uppercase;letter-spacing:.05em}
+.tape div{display:flex;gap:34px;padding:12px 0;width:max-content;animation:slide 48s linear infinite}
+.tape span::before{content:"✦";margin-right:34px}
+@keyframes slide{to{transform:translateX(-50%)}}
+
+/* steps */
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px;padding:44px 0 8px}
+.step{border-top:2px solid var(--line);padding-top:16px}
+.step b{font:500 13px/1 var(--mono);color:var(--sun);letter-spacing:.08em}
+.step h3{font:600 22px/1.15 var(--display);letter-spacing:-.02em;margin:10px 0 6px}
+.step p{color:var(--mist);font-size:15px;max-width:38ch}
+
+/* board */
+.board-head{display:flex;flex-wrap:wrap;gap:16px;align-items:end;justify-content:space-between;padding:44px 0 18px}
+.board-head h2{font:800 clamp(32px,5vw,56px)/.95 var(--display);letter-spacing:-.04em}
+.tools{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chip{border:2px solid var(--line);background:transparent;color:#fff;border-radius:999px;padding:7px 14px;font-size:14px;font-weight:500;transition:background .15s,border-color .15s}
+.chip:hover{border-color:#fff}
+.chip[aria-pressed="true"]{background:#fff;color:var(--blue);border-color:#fff}
+.sort{border:2px solid var(--line);background:var(--blue);color:#fff;border-radius:999px;padding:7px 12px;font-size:14px}
+.status{margin:0 0 18px;padding:12px 16px;border:2px dashed var(--line);border-radius:12px;font-size:14px;color:var(--mist)}
+.status:empty{display:none}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(290px,1fr));gap:26px;padding-bottom:60px}
+.empty{grid-column:1/-1;color:var(--mist);padding:30px 0}
+
+/* ticket */
+.tw{filter:drop-shadow(6px 6px 0 var(--blue-deep));transition:transform .22s cubic-bezier(.2,.8,.2,1),filter .22s;animation:rise .5s cubic-bezier(.2,.8,.2,1) backwards;min-width:0}
+.tw:hover{transform:translateY(-6px) rotate(-1.2deg);filter:drop-shadow(10px 12px 0 var(--blue-deep))}
+.tw:nth-child(even):hover{transform:translateY(-6px) rotate(1.2deg)}
+@keyframes rise{from{transform:translateY(22px) rotate(2deg)}}
+.ticket{background:var(--paper);color:var(--ink);border-radius:18px;display:flex;flex-direction:column;height:100%;cursor:pointer;
+  -webkit-mask:radial-gradient(circle 11px at 0 calc(100% - var(--stub)),#0000 10.5px,#000 11px),radial-gradient(circle 11px at 100% calc(100% - var(--stub)),#0000 10.5px,#000 11px);
+  -webkit-mask-composite:source-in;
+  mask:radial-gradient(circle 11px at 0 calc(100% - var(--stub)),#0000 10.5px,#000 11px),radial-gradient(circle 11px at 100% calc(100% - var(--stub)),#0000 10.5px,#000 11px);
+  mask-composite:intersect}
+.t-body{padding:18px 20px 16px;flex:1;display:flex;flex-direction:column;gap:10px;min-width:0}
+.t-top{display:flex;justify-content:space-between;align-items:center;gap:8px;font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft)}
+.tag{background:var(--ink);color:var(--paper);padding:5px 8px;border-radius:6px}
+.tag.ex{background:var(--coral);color:#fff}
+.ticket h3{font:800 27px/1 var(--display);letter-spacing:-.03em;overflow-wrap:anywhere}
+.story{font-size:14.5px;color:var(--ink-soft);display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden;overflow-wrap:anywhere}
+.wishes{display:flex;flex-direction:column;border-top:1.5px solid var(--paper-2);margin-top:auto}
+.wishes li{display:flex;justify-content:space-between;gap:12px;padding:8px 0;border-bottom:1.5px solid var(--paper-2);font-size:14.5px;font-weight:500;align-items:baseline}
+.wishes li span:first-child{overflow-wrap:anywhere;min-width:0}
+.price{font:400 13px/1.3 var(--mono);white-space:nowrap;font-variant-numeric:tabular-nums}
+.got{font:500 10px/1 var(--mono);letter-spacing:.06em;text-transform:uppercase;color:var(--coral);border:1.5px solid var(--coral);border-radius:5px;padding:3px 5px;margin-left:6px;white-space:nowrap;display:inline-block;transform:rotate(-3deg)}
+.more{font:400 12px/1 var(--mono);color:var(--ink-soft);padding-top:8px}
+.t-stub{height:var(--stub);border-top:2px dashed #c9c2ab;padding:14px 20px;display:flex;align-items:center;gap:14px}
+.qr{width:74px;height:74px;border-radius:8px;background:#fff;border:1.5px solid var(--ink);object-fit:cover;flex:none;display:block}
+.t-stub .meta{flex:1;min-width:0;font:400 12px/1.5 var(--mono);text-transform:uppercase;letter-spacing:.05em;color:var(--ink-soft)}
+.t-stub .meta b{display:block;font:800 19px/1.1 var(--display);letter-spacing:-.02em;text-transform:none;color:var(--ink)}
+.open{border:2px solid var(--ink);background:var(--ink);color:var(--paper);border-radius:999px;width:40px;height:40px;font-size:18px;line-height:1;flex:none;transition:background .15s,color .15s}
+.ticket:hover .open{background:var(--sun);color:var(--ink)}
+
+/* dialogs */
+dialog{border:2px solid var(--ink);border-radius:20px;background:var(--paper);color:var(--ink);padding:0;width:min(640px,calc(100vw - 24px));max-height:calc(100dvh - 24px);box-shadow:10px 10px 0 var(--ink)}
+dialog::backdrop{background:rgba(15,17,64,.62);backdrop-filter:blur(3px)}
+dialog[open]{animation:pop .22s cubic-bezier(.2,.9,.3,1.2)}
+@keyframes pop{from{transform:scale(.96) translateY(10px);opacity:.4}}
+.d-in{padding:24px;display:flex;flex-direction:column;gap:18px}
+.d-head{display:flex;justify-content:space-between;align-items:start;gap:12px}
+.d-head h2{font:800 clamp(28px,6vw,40px)/1 var(--display);letter-spacing:-.035em;overflow-wrap:anywhere;margin-top:10px}
+.x{border:2px solid var(--ink);background:transparent;border-radius:999px;width:36px;height:36px;flex:none;font-size:16px;line-height:1}
+.x:hover{background:var(--ink);color:var(--paper)}
+.d-story{color:var(--ink-soft);overflow-wrap:anywhere;white-space:pre-wrap}
+.lab{font:500 11px/1 var(--mono);letter-spacing:.08em;text-transform:uppercase;color:var(--ink-soft);margin-bottom:8px;display:block}
+.picks li{display:flex;gap:12px;align-items:center;padding:10px 0;border-bottom:1.5px solid var(--paper-2)}
+.picks li:first-child{border-top:1.5px solid var(--paper-2)}
+.picks label{flex:1;min-width:0;display:flex;gap:10px;align-items:center;font-weight:500;overflow-wrap:anywhere}
+.picks input{width:18px;height:18px;accent-color:var(--blue);flex:none}
+.picks a{font-size:13px;color:var(--blue);white-space:nowrap}
+.pay{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:20px;align-items:center;background:#fff;border:2px solid var(--ink);border-radius:16px;padding:16px}
+.pay .big{width:100%;aspect-ratio:1;border-radius:8px;object-fit:contain;background:#fff;display:block}
+.pay p{font-size:14px;color:var(--ink-soft)}
+.pay h3{font:800 22px/1.1 var(--display);letter-spacing:-.02em;margin-bottom:6px}
+.tabs{display:flex;flex-wrap:wrap;gap:6px;margin-bottom:12px}
+.tabs button{border:1.5px solid var(--ink);background:transparent;border-radius:999px;padding:5px 11px;font-size:13px;font-weight:500}
+.tabs button[aria-pressed="true"]{background:var(--ink);color:var(--paper)}
+.row{display:flex;flex-wrap:wrap;gap:12px;align-items:center}
+.row.split{justify-content:space-between}
+.note{font-size:13.5px;color:var(--ink-soft)}
+.msg{font-size:14px;font-weight:500;color:var(--coral)}
+.msg:empty{display:none}
+.ok{color:#0b7a4b}
+
+/* form */
+.f{display:flex;flex-direction:column;gap:6px;min-width:0}
+.f label,.f .l{font-weight:600;font-size:14px}
+.f small{font-size:13px;color:var(--ink-soft)}
+.in{width:100%;border:2px solid var(--ink);border-radius:10px;background:#fff;padding:10px 12px;font-size:16px;min-width:0}
+textarea.in{resize:vertical;min-height:84px}
+.two{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);gap:12px}
+.item{display:grid;grid-template-columns:minmax(0,1.5fr) minmax(0,.8fr) 36px;gap:8px;align-items:center}
+.item .u{grid-column:1/3}
+.items{display:flex;flex-direction:column;gap:12px}
+.qrs{display:flex;flex-wrap:wrap;gap:12px}
+.qrs figure{margin:0;width:92px;display:flex;flex-direction:column;gap:4px;font:400 11px/1.3 var(--mono);text-align:center}
+.qrs img{width:92px;height:92px;object-fit:cover;border:2px solid var(--ink);border-radius:8px;background:#fff}
+.drop{border:2px dashed var(--ink);border-radius:12px;padding:14px;display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:var(--paper-2)}
+.drop.over{background:var(--sun)}
+.sr{position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)}
+
+footer{border-top:2px solid var(--line);padding:26px 0 46px;color:var(--mist);font-size:14px}
+footer p{max-width:70ch}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:99}
+
+@media (max-width:820px){
+  .hero{grid-template-columns:minmax(0,1fr);gap:8px;padding-top:12px}
+  .stack{height:280px}
+  .steps{grid-template-columns:minmax(0,1fr)}
+  .pay{grid-template-columns:minmax(0,1fr)}
+  .pay .big{max-width:260px;margin:0 auto}
+}
+@media (max-width:460px){
+  .two{grid-template-columns:minmax(0,1fr)}
+  .d-in{padding:18px}
+  .top .btn{padding:11px 13px;font-size:14px}
+}
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation:none!important;transition:none!important}
+}
+</style>
+</head>
+<body>
+<canvas id="fx" aria-hidden="true"></canvas>
+<div class="wrap">
+  <header class="top">
+    <div class="logo"><i></i>wishdrop</div>
+    <button class="btn" id="post-btn" type="button">Drop your wishlist</button>
+  </header>
+
+  <section class="hero">
+    <div>
+      <h1>Drop a wish. Someone with <em>extra</em> picks it up.</h1>
+      <p class="lede">Post what you need and your payment QR. People who can afford it browse the tickets, scan a code and send the gift straight to you. No middleman, no fees.</p>
+      <div class="cta">
+        <button class="btn" id="post-btn-2" type="button">Drop your wishlist</button>
+        <a class="link" href="#board" style="font-size:16px">I'm here to give</a>
+      </div>
+      <div class="stats" id="stats"></div>
+    </div>
+    <div class="stack" aria-hidden="true">
+      <div class="deco b"><div class="cap"><span>Admit one wish</span><span>No. 0002</span></div><canvas width="250" height="250" data-seed="7"></canvas><div class="foot">Scan. Send. Done.</div></div>
+      <div class="deco a"><div class="cap"><span>Admit one wish</span><span>No. 0001</span></div><canvas width="250" height="250" data-seed="3"></canvas><div class="foot">Scan. Send. Done.</div></div>
+    </div>
+  </section>
+</div>
+
+<div class="tape" aria-hidden="true"><div id="tape"></div></div>
+
+<div class="wrap">
+  <section class="steps">
+    <div class="step"><b>01</b><h3>Post your ticket</h3><p>Add your name, a few lines about why, the things you need and your e-wallet or bank QR.</p></div>
+    <div class="step"><b>02</b><h3>Givers browse</h3><p>Anyone feeling generous opens a ticket, picks a wish and scans the code with their own app.</p></div>
+    <div class="step"><b>03</b><h3>It lands with you</h3><p>The money goes directly from them to you. They mark it gifted so everyone can see what's covered.</p></div>
+  </section>
+
+  <section id="board">
+    <div class="board-head">
+      <h2>The wish board</h2>
+      <div class="tools">
+        <div class="chips" id="chips" role="group" aria-label="Filter by category"></div>
+        <label class="sr" for="sort">Sort tickets</label>
+        <select class="sort" id="sort">
+          <option value="new">Newest first</option>
+          <option value="need">Fewest gifts first</option>
+        </select>
+      </div>
+    </div>
+    <p class="status" id="status" role="status"></p>
+    <div class="grid" id="grid"></div>
+  </section>
+
+  <footer>
+    <p>Wishdrop never holds or moves money. Every gift goes from the giver's own app to the code on the ticket. Check the account name your app shows before you send, give only what you're happy to part with, and report any ticket that looks off.</p>
+  </footer>
+</div>
+
+<dialog id="view" aria-labelledby="view-title"><div class="d-in" id="view-in"></div></dialog>
+
+<dialog id="post" aria-labelledby="post-title">
+  <form class="d-in" id="post-form" novalidate>
+    <div class="d-head">
+      <div><span class="tag">Your ticket</span><h2 id="post-title">Drop your wishlist</h2></div>
+      <button class="x" type="button" id="post-x" aria-label="Close">✕</button>
+    </div>
+    <p class="note">One ticket per person. You can edit it or take it down any time. Everyone who can open this board will see what you post.</p>
+    <div class="two">
+      <div class="f"><label for="f-name">Name or nickname</label><input class="in" id="f-name" maxlength="40" autocomplete="off"></div>
+      <div class="f"><label for="f-category">Category</label><select class="in" id="f-category"></select></div>
+    </div>
+    <div class="f"><label for="f-story">Your story</label><textarea class="in" id="f-story" maxlength="280"></textarea><small>A few honest lines. 280 characters at most.</small></div>
+    <div class="f"><span class="l">Your wishes</span>
+      <div class="items" id="f-items"></div>
+      <div><button class="btn ghost small" type="button" id="f-add">Add another wish</button></div>
+    </div>
+    <div class="f"><label for="f-link">Wishlist link (optional)</label><input class="in" id="f-link" inputmode="url" placeholder="https://" maxlength="300" autocomplete="off"><small>A Shopee, Lazada, Amazon or any other list that starts with https://</small></div>
+    <div class="f" id="f-qr-box"><span class="l">Payment QR codes</span>
+      <div class="qrs" id="f-qrs"></div>
+      <div class="drop" id="f-drop">
+        <label class="sr" for="f-qr-label">QR type</label>
+        <select class="in" id="f-qr-label" style="width:auto"><option>GCash</option><option>Maya</option><option>PayPal</option><option>Bank QR</option><option>Other</option></select>
+        <label class="btn ghost small" for="f-qr-file">Choose QR image</label>
+        <input class="sr" type="file" id="f-qr-file" accept="image/png,image/jpeg,image/webp">
+        <small>or drop a screenshot here. Up to 3.</small>
+      </div>
+    </div>
+    <p class="msg" id="f-msg" role="alert"></p>
+    <div class="row split">
+      <button class="btn" type="submit" id="f-save">Post my ticket</button>
+      <button class="link" type="button" id="f-del" hidden>Take down my ticket</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+"use strict";
+const CATS=["Essentials","School","Health","Family","Work","Just for fun"];
+const EXAMPLES=[
+ {id:"ex-1",example:true,name:"Mika",category:"School",createdAt:3,story:"Third-year nursing student. Clinical rotations start in January and I'm still using scrubs from first year.",
+  items:[{id:"a",title:"Stethoscope, Littmann Classic III",price:"₱6,500"},{id:"b",title:"Two sets of scrubs",price:"₱1,800"},{id:"c",title:"Board exam reviewer",price:"₱950"}],qrs:[]},
+ {id:"ex-2",example:true,name:"Tatay Ben",category:"Work",createdAt:2,story:"Tricycle driver for 22 years. The battery died twice last week with passengers on board.",
+  items:[{id:"a",title:"Motorcycle battery",price:"₱2,400"},{id:"b",title:"Two rear tires",price:"₱3,200"}],qrs:[]},
+ {id:"ex-3",example:true,name:"Jo and the cats",category:"Just for fun",createdAt:1,story:"I foster six rescues in a one-bedroom. They have shredded the only scratching post we own.",
+  items:[{id:"a",title:"Cat tree, 1.2 m",price:"₱2,900"},{id:"b",title:"Kibble, 10 kg sack",price:"₱1,650"},{id:"c",title:"Spay fund for Mingming",price:"₱1,500"},{id:"d",title:"Litter, 3 bags",price:"₱780"}],qrs:[]}
+];
+
+const S={mode:"connecting",db:null,assets:null,user:null,uid:null,isOwner:false,loaded:false,slow:false,
+  lists:[],giftDocs:[],reports:[],filter:"all",sort:"new",draft:null,postOpen:false,openId:null,qrTab:0,picks:new Set(),localUrls:{},busy:false};
+const $=id=>document.getElementById(id);
+
+function h(tag,attrs,...kids){
+  const e=document.createElement(tag);
+  for(const k in attrs||{}){const v=attrs[k];if(v==null||v===false)continue;
+    if(k==="class")e.className=v;else if(k==="text")e.textContent=v;
+    else if(k.startsWith("on"))e.addEventListener(k.slice(2),v);
+    else e.setAttribute(k,v===true?"":v);}
+  for(const c of kids.flat()){if(c==null||c===false)continue;e.append(c.nodeType?c:document.createTextNode(String(c)));}
+  return e;
+}
+const str=(v,n)=>typeof v==="string"?v.slice(0,n):"";
+const safeUrl=u=>typeof u==="string"&&/^https:\/\/\S+$/i.test(u.trim())?u.trim():null;
+const qrSrc=id=>S.localUrls[id]||"/_blob/"+encodeURIComponent(id);
+function clean(d,id){
+  const items=Array.isArray(d.items)?d.items.slice(0,8).map((it,i)=>({id:str(it&&it.id,20)||"i"+i,title:str(it&&it.title,80),price:str(it&&it.price,20),url:safeUrl(it&&it.url)})).filter(it=>it.title):[];
+  const qrs=Array.isArray(d.qrs)?d.qrs.slice(0,3).map(q=>({id:str(q&&q.id,200),label:str(q&&q.label,20)})).filter(q=>q.id):[];
+  return{id,name:str(d.name,40)||"Someone",category:CATS.includes(d.category)?d.category:"Essentials",story:str(d.story,280),items,qrs,link:safeUrl(d.link),createdAt:+d.createdAt||0,example:!!d.example};
+}
+
+/* ---------- fake QR art (decor and examples only) ---------- */
+function fakeQR(cv,seed,fg){
+  const n=25,c=cv.getContext("2d"),s=cv.width/n;let x=seed*9301+49297;
+  const r=()=>(x=(x*233280+49297)%2147483647)/2147483647;
+  c.fillStyle="#fff";c.fillRect(0,0,cv.width,cv.height);c.fillStyle=fg||"#0f1140";
+  for(let i=0;i<n;i++)for(let j=0;j<n;j++)if(r()>.52)c.fillRect(i*s,j*s,s+.5,s+.5);
+  for(const[a,b]of[[0,0],[n-7,0],[0,n-7]]){
+    c.fillStyle="#fff";c.fillRect(a*s-1,b*s-1,8*s+2,8*s+2);c.fillStyle=fg||"#0f1140";
+    c.fillRect(a*s,b*s,7*s,7*s);c.fillStyle="#fff";c.fillRect((a+1)*s,(b+1)*s,5*s,5*s);
+    c.fillStyle=fg||"#0f1140";c.fillRect((a+2)*s,(b+2)*s,3*s,3*s);}
+}
+function qrNode(w,cls){
+  if(w.qrs.length)return h("img",{class:cls,src:qrSrc(w.qrs[0].id),alt:"Payment QR code for "+w.name,loading:"lazy"});
+  const cv=h("canvas",{class:cls,width:200,height:200,role:"img","aria-label":w.example?"Sample code":"No QR code added"});
+  if(w.example)fakeQR(cv,w.id.charCodeAt(3)*3,"#0f1140");else{const c=cv.getContext("2d");c.fillStyle="#ebe6d6";c.fillRect(0,0,200,200);c.fillStyle="#4b4d75";c.font="600 26px sans-serif";c.textAlign="center";c.fillText("Link only",100,108);}
+  return cv;
+}
+
+/* ---------- derived data ---------- */
+function tally(){
+  const t={};
+  for(const g of S.giftDocs)for(const wid in g.given||{}){
+    const e=t[wid]||(t[wid]={n:0,items:{}});e.n++;
+    for(const it of(g.given[wid].items||[]))e.items[it]=(e.items[it]||0)+1;}
+  return t;
+}
+const myGifts=()=>(S.giftDocs.find(g=>g.id===S.uid)||{}).given||{};
+const mine=()=>S.lists.find(w=>w.id===S.uid);
+const showing=()=>S.lists.length?S.lists:EXAMPLES.map(e=>clean(e,e.id));
+
+/* ---------- render ---------- */
+function render(){
+  const all=showing(),t=tally(),real=S.lists.length>0;
+  // stats
+  const wishes=S.lists.reduce((a,w)=>a+w.items.length,0),gifts=Object.values(t).reduce((a,e)=>a+e.n,0);
+  $("stats").replaceChildren(...(real?[[S.lists.length,S.lists.length===1?"ticket":"tickets"],[wishes,wishes===1?"wish":"wishes"],[gifts,gifts===1?"gift sent":"gifts sent"]]
+    .map(([n,l])=>h("span",null,h("b",{text:n})," "+l)):[h("span",{text:"The board is empty. Yours could be ticket No. 0001."})]));
+  // tape
+  const words=all.flatMap(w=>w.items.map(i=>i.title)).slice(0,14);
+  $("tape").replaceChildren(...[...words,...words].map(x=>h("span",{text:x})));
+  // chips
+  $("chips").replaceChildren(...["all",...CATS].map(c=>h("button",{class:"chip",type:"button","aria-pressed":String(S.filter===c),text:c==="all"?"All":c,onclick:()=>{S.filter=c;render();}})));
+  $("sort").value=S.sort;
+  // status
+  $("status").textContent=S.mode==="preview"?"Demo mode. A ticket you post here shows on your screen only and is gone when you reload."
+    :S.mode==="nodb"?"These are example tickets. Sign in to Claude to load the live board."
+    :S.mode==="dead"?"The board lost its connection. Reload the page to try again."
+    :S.slow&&!S.loaded?"Can't reach the board yet. Still trying.":(!real&&S.loaded?"No tickets yet, so here are three examples of what one looks like.":"");
+  // grid
+  let list=all.filter(w=>S.filter==="all"||w.category===S.filter);
+  list.sort(S.sort==="need"?(a,b)=>((t[a.id]||{}).n||0)-((t[b.id]||{}).n||0)||b.createdAt-a.createdAt:(a,b)=>b.createdAt-a.createdAt);
+  const rep={};if(S.isOwner)for(const r of S.reports)for(const id in r.ids||{})rep[id]=(rep[id]||0)+1;
+  $("grid").replaceChildren(...(list.length?list.map((w,i)=>ticket(w,t[w.id],i,rep[w.id])):[h("p",{class:"empty",text:"No tickets in this category yet."})]));
+  // buttons
+  const label=mine()?"Edit my ticket":"Drop your wishlist";$("post-btn").textContent=label;$("post-btn-2").textContent=label;
+  if($("view").open&&S.openId)renderView();
+}
+function ticket(w,t,i,reports){
+  const n=(t&&t.n)||0,shown=w.items.slice(0,3);
+  const art=h("article",{class:"ticket",onclick:()=>openView(w.id)},
+    h("div",{class:"t-body"},
+      h("div",{class:"t-top"},h("span",{class:"tag"+(w.example?" ex":""),text:w.example?"Example":w.category}),
+        h("span",{text:reports?"Reported ×"+reports:w.id===S.uid?"Yours":w.example?w.category:"No. "+w.id.replace(/[^a-z0-9]/gi,"").slice(-4).toUpperCase()})),
+      h("h3",{text:w.name}),
+      w.story&&h("p",{class:"story",text:w.story}),
+      h("ul",{class:"wishes"},shown.map(it=>h("li",null,h("span",null,it.title,t&&t.items[it.id]?h("span",{class:"got",text:"gifted"}):null),h("span",{class:"price",text:it.price})))),
+      w.items.length>3&&h("p",{class:"more",text:"+ "+(w.items.length-3)+" more"})),
+    h("div",{class:"t-stub"},qrNode(w,"qr"),
+      h("div",{class:"meta"},h("b",{text:w.qrs.length||w.example?"Scan to give":"Open the list"}),n?n+(n===1?" gift sent":" gifts sent"):"No gifts yet"),
+      h("button",{class:"open",type:"button","aria-label":"Open "+w.name+"'s ticket",text:"→"})));
+  return h("div",{class:"tw",style:"animation-delay:"+Math.min(i,8)*55+"ms"},art);
+}
+
+/* ---------- view dialog ---------- */
+function openView(id){S.openId=id;S.qrTab=0;const g=myGifts()[id];S.picks=new Set(g?g.items||[]:[]);S.viewMsg="";S.confirm=null;renderView();if(!$("view").open)$("view").showModal();}
+function renderView(){
+  const w=showing().find(x=>x.id===S.openId);if(!w){$("view").close();return;}
+  const t=tally()[w.id]||{n:0,items:{}},given=myGifts()[w.id],isMine=w.id===S.uid,q=w.qrs[Math.min(S.qrTab,w.qrs.length-1)];
+  const canGive=!w.example&&!isMine;
+  const kids=[
+    h("div",{class:"d-head"},h("div",null,h("span",{class:"tag"+(w.example?" ex":""),text:w.example?"Example":w.category}),h("h2",{id:"view-title",text:w.name})),
+      h("button",{class:"x",type:"button","aria-label":"Close",text:"✕",onclick:()=>$("view").close()})),
+    w.story&&h("p",{class:"d-story",text:w.story}),
+    h("div",null,h("span",{class:"lab",text:canGive?"Tick what you're covering":"The wishes"}),
+      h("ul",{class:"picks"},w.items.map((it,i)=>h("li",null,
+        h("label",{for:"pick-"+i},canGive&&h("input",{type:"checkbox",id:"pick-"+i,checked:S.picks.has(it.id),onchange:e=>{e.target.checked?S.picks.add(it.id):S.picks.delete(it.id);}}),
+          h("span",null,it.title,t.items[it.id]?h("span",{class:"got",text:"gifted"+(t.items[it.id]>1?" ×"+t.items[it.id]:"")}):null)),
+        it.url&&h("a",{href:it.url,target:"_blank",rel:"noopener noreferrer",text:"See item"}),
+        h("span",{class:"price",text:it.price}))))),
+    (w.qrs.length||w.example)&&h("div",null,
+      w.qrs.length>1&&h("div",{class:"tabs"},w.qrs.map((x,i)=>h("button",{type:"button","aria-pressed":String(i===S.qrTab),text:x.label||"QR "+(i+1),onclick:()=>{S.qrTab=i;renderView();}}))),
+      h("div",{class:"pay"},
+        q?h("img",{class:"big",src:qrSrc(q.id),alt:(q.label||"Payment")+" QR code for "+w.name}):qrNode(w,"big"),
+        h("div",null,h("h3",{text:w.example?"Sample code":"Scan with "+(q.label&&q.label!=="Other"?q.label:"your app")}),
+          h("p",{text:w.example?"This is a drawing, not a real code. Real tickets show the person's own QR here.":"Point your phone's e-wallet or banking app at the code. Check the account name it shows before you send."})))),
+    w.link&&h("div",null,h("a",{class:"btn ghost small",href:w.link,target:"_blank",rel:"noopener noreferrer",text:"Open their wishlist ↗"})),
+    canGive&&h("div",{class:"row"},
+      h("button",{class:"btn",type:"button",disabled:S.busy,text:given?"Update my gift":"I sent a gift",onclick:()=>giveGift(w.id)}),
+      given&&h("button",{class:"link",type:"button",text:"Undo my gift mark",onclick:()=>giveGift(w.id,true)}),
+      h("span",{class:"note",text:given?"You marked a gift on "+new Date(given.at).toLocaleDateString(undefined,{month:"short",day:"numeric"})+".":"Send it in your own app first, then mark it here."})),
+    h("p",{class:"msg"+(S.viewOk?" ok":""),role:"status",text:S.viewMsg||""}),
+    !w.example&&h("div",{class:"row split"},
+      isMine?h("button",{class:"btn ghost small",type:"button",text:"Edit my ticket",onclick:()=>{$("view").close();openPost();}}):
+        h("button",{class:"link",type:"button",text:"Report this ticket",onclick:()=>report(w.id)}),
+      S.isOwner&&!isMine&&h("button",{class:"link",type:"button",text:S.confirm===w.id?"Click again to remove for everyone":"Remove ticket",onclick:()=>removeTicket(w.id)}))
+  ];
+  $("view-in").replaceChildren(...kids.filter(Boolean));
+}
+function say(m,ok){S.viewMsg=m;S.viewOk=!!ok;renderView();}
+const denied=e=>e&&e.code==="invalid_argument"?"Your access to this board is view-only, so that couldn't be saved. Ask the owner for Contributor access.":e&&e.code==="quota_exceeded"?"The board is full. Ask the owner to clear old tickets.":"That didn't save. Check your connection and try again.";
+
+async function giveGift(wid,undo){
+  if(!S.uid)return say("Sign in to Claude to mark a gift. You can still scan and send.");
+  S.busy=true;const given={...myGifts()};
+  if(undo)delete given[wid];else given[wid]={items:[...S.picks],at:Date.now()};
+  try{await store.setGift(given);S.busy=false;if(!undo)confetti();say(undo?"Gift mark removed.":"Marked. Thank you for giving.",true);}
+  catch(e){S.busy=false;say(denied(e));}
+}
+async function report(wid){
+  if(!S.uid)return say("Sign in to Claude to report a ticket.");
+  try{await store.report(wid);say("Reported. The board owner will take a look.",true);}catch(e){say(denied(e));}
+}
+async function removeTicket(wid){
+  if(S.confirm!==wid){S.confirm=wid;return renderView();}
+  try{await store.remove(wid);$("view").close();}catch(e){say(denied(e));}
+}
+
+/* ---------- post dialog ---------- */
+const blank=()=>({name:"",category:CATS[0],story:"",items:[{id:rid(),title:"",price:"",url:""}],link:"",qrs:[]});
+const rid=()=>Math.random().toString(36).slice(2,8);
+function openPost(keep){
+  if(!keep||!S.draft){const m=mine();S.draft=m?{name:m.name,category:m.category,story:m.story,link:m.link||"",items:m.items.map(i=>({...i,url:i.url||""})),qrs:m.qrs.map(q=>({...q}))}:blank();
+    if(!S.draft.items.length)S.draft.items.push({id:rid(),title:"",price:"",url:""});}
+  const d=S.draft,ed=!!mine();
+  $("post-title").textContent=ed?"Edit your ticket":"Drop your wishlist";$("f-save").textContent=ed?"Save changes":"Post my ticket";$("f-del").hidden=!ed;$("f-del").textContent="Take down my ticket";
+  $("f-name").value=d.name;$("f-category").value=d.category;$("f-story").value=d.story;$("f-link").value=d.link;$("f-msg").textContent="";
+  $("f-qr-box").hidden=!S.assets;renderItems();renderQrs();S.postOpen=true;if(!$("post").open)$("post").showModal();
+}
+function renderItems(){
+  $("f-items").replaceChildren(...S.draft.items.map((it,i)=>h("div",{class:"item"},
+    h("input",{class:"in",id:"f-item-title-"+i,placeholder:"What you need",maxlength:80,value:it.title,"aria-label":"Wish "+(i+1),oninput:e=>it.title=e.target.value}),
+    h("input",{class:"in",id:"f-item-price-"+i,placeholder:"₱ price",maxlength:20,value:it.price,"aria-label":"Price of wish "+(i+1),oninput:e=>it.price=e.target.value}),
+    h("button",{class:"x",type:"button","aria-label":"Remove wish "+(i+1),text:"✕",disabled:S.draft.items.length<2,onclick:()=>{S.draft.items.splice(i,1);renderItems();}}),
+    h("input",{class:"in u",id:"f-item-url-"+i,placeholder:"Link to the item, https:// (optional)",maxlength:300,value:it.url,"aria-label":"Link for wish "+(i+1),oninput:e=>it.url=e.target.value}))));
+  $("f-add").disabled=S.draft.items.length>=8;
+}
+function renderQrs(){
+  $("f-qrs").replaceChildren(...S.draft.qrs.map((q,i)=>h("figure",null,h("img",{src:qrSrc(q.id),alt:q.label+" QR code"}),h("figcaption",{text:q.label}),
+    h("button",{class:"link",type:"button",text:"Remove",onclick:()=>{S.draft.qrs.splice(i,1);renderQrs();}}))));
+  $("f-drop").hidden=S.draft.qrs.length>=3;
+}
+async function addQr(file){
+  const msg=$("f-msg");msg.textContent="";
+  if(!file||!/^image\/(png|jpeg|webp)$/.test(file.type))return void(msg.textContent="Choose a PNG, JPG or WebP image of your QR code.");
+  if(S.draft.qrs.length>=3)return;
+  try{
+    msg.textContent="Uploading your QR…";
+    const bmp=await createImageBitmap(file),k=Math.min(1,1000/Math.max(bmp.width,bmp.height)),cv=document.createElement("canvas");
+    cv.width=Math.round(bmp.width*k);cv.height=Math.round(bmp.height*k);cv.getContext("2d").drawImage(bmp,0,0,cv.width,cv.height);
+    const blob=await new Promise(r=>cv.toBlob(r,"image/png"));
+    const a=await S.assets.upload(blob);if(a.url)S.localUrls[a.id]=a.url;
+    S.draft.qrs.push({id:a.id,label:$("f-qr-label").value});msg.textContent="";renderQrs();
+  }catch(e){msg.textContent=(e&&e.code==="unsupported_type"&&e.message)||"That image didn't upload. Try a smaller screenshot of the code.";}
+}
+async function submitPost(ev){
+  ev.preventDefault();const d=S.draft,msg=$("f-msg");
+  const items=d.items.map(i=>({id:i.id,title:i.title.trim(),price:i.price.trim(),url:i.url.trim()})).filter(i=>i.title);
+  if(!d.name.trim())return void(msg.textContent="Add a name or nickname so givers know who they're helping.",$("f-name").focus());
+  if(!items.length)return void(msg.textContent="Add at least one wish.",$("f-item-title-0").focus());
+  const bad=items.find(i=>i.url&&!safeUrl(i.url));
+  if(bad)return void(msg.textContent="The link for “"+bad.title+"” needs to start with https://");
+  if(d.link.trim()&&!safeUrl(d.link))return void(msg.textContent="Your wishlist link needs to start with https://",$("f-link").focus());
+  if(!d.qrs.length&&!d.link.trim())return void(msg.textContent=S.assets?"Add a payment QR or a wishlist link, so givers have a way to send.":"Add a wishlist link, so givers have a way to send.");
+  if(!S.uid)return void(msg.textContent="Sign in to Claude to post a ticket.");
+  const m=mine();
+  const doc={name:d.name.trim(),category:d.category,story:d.story.trim(),items:items.map(i=>i.url?i:{id:i.id,title:i.title,price:i.price}),qrs:d.qrs,createdAt:m?m.createdAt:Date.now(),updatedAt:Date.now()};
+  if(d.link.trim())doc.link=d.link.trim();
+  $("f-save").disabled=true;
+  try{await store.save(doc);S.draft=null;S.postOpen=false;$("post").close();if(!m)confetti();}
+  catch(e){msg.textContent=denied(e);}
+  $("f-save").disabled=false;
+}
+async function takeDown(){
+  const b=$("f-del");if(b.dataset.sure!=="1"){b.dataset.sure="1";b.textContent="Click again to take it down";return;}
+  b.dataset.sure="";try{await store.remove(S.uid);S.draft=null;S.postOpen=false;$("post").close();}catch(e){$("f-msg").textContent=denied(e);}
+}
+
+/* ---------- storage: live db, or in-memory preview ---------- */
+let store={save:async()=>{throw{}},setGift:async()=>{throw{}},report:async()=>{throw{}},remove:async()=>{throw{}}};
+function liveStore(db){return{
+  save:d=>db.doc("wishlists/"+S.uid).set(d),
+  setGift:g=>db.doc("gifts/"+S.uid).set({given:g}),
+  report:async id=>{const r=db.doc("reports/"+S.uid),s=await r.get();await r.set({ids:{...((s.exists&&s.data().ids)||{}),[id]:Date.now()}});},
+  remove:id=>db.doc("wishlists/"+id).delete()};}
+function memStore(){const up=()=>render();return{
+  save:async d=>{S.lists=[clean(d,S.uid),...S.lists.filter(w=>w.id!==S.uid)];up();},
+  setGift:async g=>{S.giftDocs=[{id:S.uid,given:g},...S.giftDocs.filter(x=>x.id!==S.uid)];up();},
+  report:async()=>{},
+  remove:async id=>{S.lists=S.lists.filter(w=>w.id!==id);up();}};}
+
+async function connect(){
+  if(!window.claude||!window.claude.use){
+    S.mode="preview";S.uid="you";S.loaded=true;store=memStore();let n=0;
+    S.assets={upload:async b=>{const id="local-"+(++n);return{id,url:URL.createObjectURL(b)};}};
+    return render();
+  }
+  const slow=setTimeout(()=>{S.slow=true;render();},10000);
+  const [db,user,assets]=await Promise.all([claude.use("db"),claude.use("user"),claude.use("assets")]);
+  S.db=db;S.user=user;S.assets=assets;
+  if(user){S.uid=await user.id();S.isOwner=(await user.isOwner())??false;}
+  if(!db){clearTimeout(slow);S.mode="nodb";S.loaded=true;return render();}
+  S.mode="live";store=liveStore(db);
+  const dead=()=>{clearTimeout(slow);S.mode="dead";render();};
+  db.collection("wishlists").onSnapshot(s=>{S.lists=s.docs.map(d=>clean(d.data()||{},d.id));if(!s.metadata.fromCache){S.loaded=true;S.slow=false;clearTimeout(slow);}render();},dead);
+  db.collection("gifts").onSnapshot(s=>{S.giftDocs=s.docs.map(d=>({id:d.id,given:(d.data()||{}).given||{}}));render();},()=>{});
+  if(S.isOwner)db.collection("reports").onSnapshot(s=>{S.reports=s.docs.map(d=>d.data()||{});render();},()=>{});
+  if($("post").open)$("f-qr-box").hidden=!S.assets;
+  render();
+}
+
+/* ---------- confetti ---------- */
+function confetti(){
+  if(matchMedia("(prefers-reduced-motion:reduce)").matches)return;
+  const cv=$("fx"),c=cv.getContext("2d"),W=cv.width=innerWidth,H=cv.height=innerHeight,cols=["#ffc531","#ff5b3d","#ffffff","#0f1140"];
+  const ps=Array.from({length:110},()=>({x:W/2,y:H*.45,vx:(Math.random()-.5)*18,vy:-Math.random()*16-4,s:6+Math.random()*8,r:Math.random()*6,c:cols[Math.random()*4|0]}));
+  let f=0;(function step(){c.clearRect(0,0,W,H);for(const p of ps){p.vy+=.45;p.x+=p.vx;p.y+=p.vy;p.r+=.2;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s/2,p.s,p.s*.6);c.restore();}
+    if(++f<110)requestAnimationFrame(step);else c.clearRect(0,0,W,H);})();
+}
+
+/* ---------- boot ---------- */
+function start(saved){
+  saved=saved||{};
+  if(saved.filter)S.filter=saved.filter;if(saved.sort)S.sort=saved.sort;if(saved.draft)S.draft=saved.draft;
+  document.querySelectorAll(".deco canvas").forEach(cv=>fakeQR(cv,+cv.dataset.seed));
+  $("f-category").replaceChildren(...CATS.map(c=>h("option",{text:c})));
+  for(const id of["post-btn","post-btn-2"])$(id).addEventListener("click",()=>openPost());
+  $("sort").addEventListener("change",e=>{S.sort=e.target.value;render();});
+  $("post-x").addEventListener("click",()=>$("post").close());
+  $("post").addEventListener("close",()=>{S.postOpen=false;$("f-del").dataset.sure="";});
+  $("view").addEventListener("close",()=>{S.openId=null;});
+  for(const d of[$("post"),$("view")])d.addEventListener("click",e=>{if(e.target===d)d.close();});
+  $("f-name").addEventListener("input",e=>S.draft.name=e.target.value);
+  $("f-category").addEventListener("change",e=>S.draft.category=e.target.value);
+  $("f-story").addEventListener("input",e=>S.draft.story=e.target.value);
+  $("f-link").addEventListener("input",e=>S.draft.link=e.target.value);
+  $("f-add").addEventListener("click",()=>{S.draft.items.push({id:rid(),title:"",price:"",url:""});renderItems();$("f-item-title-"+(S.draft.items.length-1)).focus();});
+  $("f-qr-file").addEventListener("change",e=>{addQr(e.target.files[0]);e.target.value="";});
+  const drop=$("f-drop");
+  drop.addEventListener("dragover",e=>{e.preventDefault();drop.classList.add("over");});
+  drop.addEventListener("dragleave",()=>drop.classList.remove("over"));
+  drop.addEventListener("drop",e=>{e.preventDefault();drop.classList.remove("over");addQr(e.dataTransfer.files[0]);});
+  $("post-form").addEventListener("submit",submitPost);
+  $("f-del").addEventListener("click",takeDown);
+  window.claude?.hot?.snapshot?.(()=>({filter:S.filter,sort:S.sort,draft:S.postOpen?S.draft:null,postOpen:S.postOpen}));
+  render();
+  if(saved.postOpen&&S.draft)openPost(true);
+  connect();
+}
+window.claude?.hot?.ready?window.claude.hot.ready(start):start(window.claude?.hot?.data??{});
+</script>
+</body>
+</html>
