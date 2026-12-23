@@ -52,13 +52,16 @@ svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.4;strok
 /* collapsing title bar */
 .nav{position:sticky;top:0;z-index:20;height:44px;display:flex;align-items:center;justify-content:center;background:var(--bar);
   -webkit-backdrop-filter:saturate(180%) blur(20px);backdrop-filter:saturate(180%) blur(20px);border-bottom:.5px solid transparent;transition:border-color .2s}
-.nav-t{font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .5s var(--spring)}
+.nav-t{display:flex;align-items:center;gap:7px;font-weight:600;opacity:0;transform:translateY(8px);transition:opacity .2s,transform .5s var(--spring)}
 .scrolled .nav{border-bottom-color:var(--sep)}
 .scrolled .nav-t{opacity:1;transform:none}
 
 .top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding:0 4px 14px}
 .date{font-size:13px;font-weight:600;color:var(--label2);text-transform:uppercase;letter-spacing:.02em}
-.top h1{font-weight:800;font-size:34px;line-height:1.1;letter-spacing:-.03em}
+.top h1{font-weight:800;font-size:34px;line-height:1.1;letter-spacing:-.03em;display:flex;align-items:center;gap:10px;margin-top:3px}
+.logo{display:block;flex:none;border-radius:24%;box-shadow:0 4px 12px color-mix(in srgb,var(--blue) 35%,transparent);animation:logo .9s .2s var(--spring) backwards}
+.nav .logo{box-shadow:none;animation:none}
+@keyframes logo{from{transform:scale(.3) rotate(-40deg);opacity:0}}
 .round{width:36px;height:36px;border-radius:50%;background:var(--fill);color:var(--blue);font-weight:700;font-size:18px;display:grid;place-items:center;flex:none}
 
 /* feature card */
@@ -290,10 +293,10 @@ textarea.in{resize:none;min-height:104px}
 </head>
 <body>
 <div id="app">
-  <nav class="nav" aria-hidden="true"><span class="nav-t">Wishdrop</span></nav>
+  <nav class="nav" aria-hidden="true"><span class="nav-t"><img class="logo" src="favicon.svg" alt="" width="22" height="22">Wishdrop</span></nav>
   <main class="wrap">
     <header class="top">
-      <div><p class="date" id="date"></p><h1>Wishdrop</h1></div>
+      <div><p class="date" id="date"></p><h1><img class="logo" src="favicon.svg" alt="" width="38" height="38">Wishdrop</h1></div>
       <button class="round" id="guide-btn" type="button" aria-label="How it works">?</button>
     </header>
 
