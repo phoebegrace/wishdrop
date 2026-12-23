@@ -13,4 +13,4 @@ The page is a single static file (`index.html`). Without a backend it runs in de
 3. In **Authentication > Sign In / Providers**, turn on **Anonymous sign-ins**.
 4. In **Project Settings > API**, copy the **Project URL** and the **publishable (anon) key** into `CONFIG` near the top of the script in `index.html`. Never use the `service_role` key.
 
-Moderation: reported tickets are listed in the `reported_tickets` view in the Supabase Table Editor. Delete a row from `wishlists` to remove a ticket.
+Moderation: a wishlist reported by 3 visitors (2 for Health) is hidden from the board; run `supabase/hide-reported.sql` once on an existing project to turn this on. To restore one, delete its rows from `reports`. Reported tickets are listed in the `reported_tickets` view in the Supabase Table Editor. Delete a row from `wishlists` to remove a ticket.
