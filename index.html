@@ -153,7 +153,7 @@ svg.ic{width:1em;height:1em;fill:none;stroke:currentColor;stroke-width:2.4;strok
 .dock.mini span{max-width:0;opacity:0;padding:0}
 @keyframes pop{from{transform:translateY(90px) scale(.6)}}
 
-footer{padding:26px 4px 0;font-size:13px;color:var(--label2)}
+footer{padding:26px 4px 0;font-size:13px;color:var(--label2);display:flex;flex-direction:column;align-items:flex-start;gap:6px}
 
 /* sheets */
 dialog{position:fixed;inset:auto 0 0;margin:0 auto;border:0;padding:0;background:var(--sheet);color:var(--label);width:100%;max-width:560px;max-height:calc(100dvh - 44px);border-radius:28px 28px 0 0;
@@ -303,7 +303,8 @@ textarea.in{resize:none;min-height:104px}
     <p class="status" id="status" role="status"></p>
     <div class="grid" id="grid"></div>
 
-    <footer><p>Wishdrop never touches the money. Gifts go straight from the giver's app to the person who posted.</p></footer>
+    <footer><p>Wishdrop never touches the money. Gifts go straight from the giver's app to the person who posted.</p>
+      <button class="link" id="tip-btn" type="button" hidden>Support Wishdrop with a tip</button></footer>
   </main>
 </div>
 <div class="dockwrap"><button class="dock" id="post-btn" type="button"><svg class="ic" viewBox="0 0 24 24" aria-hidden="true"><path id="post-ic" d="M12 5v14M5 12h14"/></svg><span id="post-lab">Post a wishlist</span></button></div>
@@ -328,6 +329,19 @@ textarea.in{resize:none;min-height:104px}
       </ul>
     </div>
     <button class="btn big" type="button" data-close>Got it</button>
+  </div>
+</dialog>
+
+<dialog id="tip" aria-labelledby="tip-title">
+  <div class="grab"><i></i></div>
+  <div class="d-in">
+    <div class="d-head"><div><h2 id="tip-title">Support Wishdrop</h2><p class="sub">Tips keep the board free for everyone.</p></div><button class="x" type="button" data-close aria-label="Close">✕</button></div>
+    <div class="pay">
+      <img class="qrbig" id="tip-img" alt="QR code for tipping Wishdrop">
+      <div><h3 id="tip-how"></h3><p>Completely optional. A tip goes to the person who runs Wishdrop, not to anyone on the board.</p></div>
+      <a class="btn ghost small" id="tip-open" target="_blank" rel="noopener noreferrer">Open QR image</a>
+    </div>
+    <button class="btn big" type="button" data-close>Done</button>
   </div>
 </dialog>
 
@@ -380,7 +394,9 @@ textarea.in{resize:none;min-height:104px}
 "use strict";
 /* Backend. From Supabase > Project Settings > API. The publishable (anon) key is meant to be public;
    never put the service_role key here. With these left empty the page runs as a local demo. See supabase/setup.sql. */
-const CONFIG={supabaseUrl:"https://kcdngndfotlajfsgjmze.supabase.co",supabaseKey:"sb_publishable_sRZIHpGdI3AEWdoLxGaAkg_HOkYv1N-",turnstileSiteKey:"0x4AAAAAAG-OteXpXCaZRnSq"};
+const CONFIG={supabaseUrl:"https://kcdngndfotlajfsgjmze.supabase.co",supabaseKey:"sb_publishable_sRZIHpGdI3AEWdoLxGaAkg_HOkYv1N-",turnstileSiteKey:"0x4AAAAAAG-OteXpXCaZRnSq",
+  /* Tip jar: an image URL of the site owner's own payment QR, and the app it belongs to. Leave tipQr empty to hide the tip jar. */
+  tipQr:"https://kcdngndfotlajfsgjmze.supabase.co/storage/v1/object/public/qr/15628a2f-1bfe-4a41-bfbb-8222affb3c93/8gdrfs7qyxk9.png",tipLabel:"MariBank"};
 const CATS=["Essentials","School","Health","Family","Work","Just for fun"];
 const QR_TYPES=["GCash","Maya","PayPal","Bank QR","Other"];
 const TINTS=["#ff9500","#ff2d55","#af52de","#5856d6","#007aff","#32ade6","#34c759","#ff3b30"];
@@ -623,6 +639,7 @@ function renderView(){
       h("span",{class:"note",text:given?"You marked a gift on "+shortDate(given.at)+".":"Send it in your own app first, then mark it here."}),
       given&&h("button",{class:"link",type:"button",text:"Undo my gift mark",onclick:()=>giveGift(w.id,true)})),
     h("p",{class:"msg"+(S.viewOk?" ok":""),role:"status",text:S.viewMsg||""}),
+    canGive&&given&&CONFIG.tipQr&&h("button",{class:"btn ghost",type:"button",text:"Support Wishdrop with a tip",onclick:()=>{closeSheet($("view"));openTip();}}),
     !w.example&&h("div",{class:"split"},
       isMine?h("button",{class:"btn ghost",style:"flex:1",type:"button",text:"Edit my wishlist",onclick:()=>{closeSheet($("view"));openPost();}}):
         h("button",{class:"link",type:"button",text:"Report this wishlist",onclick:()=>report(w.id)}))
@@ -640,6 +657,11 @@ async function giveGift(wid,undo){
 async function report(wid){
   if(!await ensure())return say(S.authErr);
   try{await store.report(wid);say("Reported. Thanks for flagging it.",true);}catch(e){say(FAILED);}
+}
+
+function openTip(){
+  $("tip-img").src=$("tip-open").href=CONFIG.tipQr;
+  $("tip-how").textContent="Scan with "+(CONFIG.tipLabel||"your app");openSheet($("tip"));
 }
 
 /* ---------- post or edit, in three steps ---------- */
@@ -793,6 +815,7 @@ $("chips").replaceChildren(...["all",...CATS].map(c=>h("button",{class:"chip",ty
 for(const d of document.querySelectorAll("dialog"))draggable(d);
 $("post-btn").addEventListener("click",openPost);
 $("guide-btn").addEventListener("click",()=>openSheet($("guide")));
+$("tip-btn").hidden=!CONFIG.tipQr;$("tip-btn").addEventListener("click",openTip);
 $("feature").addEventListener("click",()=>openSheet($("guide")));
 $("feature").addEventListener("pointermove",e=>{const r=e.currentTarget.getBoundingClientRect();
   e.currentTarget.style.setProperty("--mx",((e.clientX-r.left)/r.width*2-1).toFixed(2));e.currentTarget.style.setProperty("--my",((e.clientY-r.top)/r.height*2-1).toFixed(2));});
