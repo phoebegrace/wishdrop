@@ -2,4 +2,15 @@
 
 A wishlist board. People post a ticket with what they need and their payment QR code; anyone feeling generous browses the tickets, scans a code and sends the gift directly.
 
-Single static page (`index.html`). On a plain static host it runs in demo mode: tickets are not saved or shared until a backend is connected.
+Live: https://phoebegrace.github.io/wishdrop/
+
+## Backend
+
+The page is a single static file (`index.html`). Without a backend it runs in demo mode and nothing is saved. To make the board live and shared:
+
+1. Create a free project at supabase.com.
+2. In **SQL Editor**, paste all of `supabase/setup.sql` and press Run.
+3. In **Authentication > Sign In / Providers**, turn on **Anonymous sign-ins**.
+4. In **Project Settings > API**, copy the **Project URL** and the **publishable (anon) key** into `CONFIG` near the top of the script in `index.html`. Never use the `service_role` key.
+
+Moderation: reported tickets are listed in the `reported_tickets` view in the Supabase Table Editor. Delete a row from `wishlists` to remove a ticket.
