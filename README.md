@@ -1,6 +1,6 @@
 # Wishdrop
 
-A wishlist board. People post a ticket with what they need and their payment QR code; anyone feeling generous browses the tickets, scans a code and sends the gift directly.
+A wishlist board with an iPhone-style interface. People post a wishlist with what they need and their payment QR code; anyone feeling generous browses the board, scans a code and sends the gift directly.
 
 Live: https://phoebegrace.github.io/wishdrop/
 
